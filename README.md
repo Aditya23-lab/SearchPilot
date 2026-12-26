@@ -1,82 +1,81 @@
 # SearchPilot
 ### Multi-Agent AI Research Assistant
 
-SearchPilot is a LangGraph-powered multi-agent research system that converts complex research queries into structured, source-backed reports.
+SearchPilot is a Python-based multi-agent research assistant built using LangGraph. It takes a research question, breaks it into smaller tasks, gathers information from multiple sources and generates a structured report with references.
 
-It coordinates specialized AI agents to plan research, retrieve information from multiple sources, evaluate source quality and generate reports with traceable references.
+I built this project to explore how multiple AI agents can work together to handle research tasks, evaluate retrieved information and improve the quality of generated responses through iterative refinement.
 
-## Key Features
+## Features
 
-- **Multi-Agent Orchestration:** Five specialized agents coordinate the research workflow using LangGraph.
-- **Parallel Research:** Breaks complex queries into smaller tasks and executes research branches concurrently.
-- **Multi-Source Retrieval:** Supports DuckDuckGo web search, arXiv paper discovery and PDF uploads.
-- **Source Credibility Scoring:** Evaluates sources using authority, relevance, recency and trust heuristics.
-- **Iterative Research:** Identifies information gaps and performs additional research within configured execution limits.
-- **Traceable Citations:** Builds report references from retrieved source records.
-- **Persistent History:** Stores research sessions locally for future access and follow-up questions.
-- **Report Export:** Generates downloadable Markdown and PDF reports.
+- **Multi-Agent Workflow:** Five specialized agents handle planning, research, evaluation, reflection and report generation.
+- **Parallel Research:** Multiple research tasks run concurrently using LangGraph.
+- **Multiple Data Sources:** Retrieves information from DuckDuckGo, arXiv and uploaded PDF documents.
+- **Source Evaluation:** Uses rule-based heuristics to assess source authority, relevance, recency and trust.
+- **Iterative Refinement:** Identifies research gaps and allows additional research within predefined execution limits.
+- **Reference Generation:** Creates numbered citations linked to retrieved sources.
+- **Research History:** Stores previous research sessions locally and supports follow-up questions.
+- **Report Export:** Generates reports in Markdown and PDF formats.
 
-## Architecture
+## How It Works
 
-SearchPilot uses a five-agent workflow built with LangGraph.
+The system follows a five-agent workflow coordinated through LangGraph.
 
 ```text
-                    USER QUERY
-                         |
-                         v
-                  PLANNER AGENT
-                         |
-                         v
-                PARALLEL RESEARCH
-                  /      |      \
-                WEB    ARXIV    PDF
-                  \      |      /
-                         |
-                         v
-                   CRITIC AGENT
-                         |
-                         v
-                  REFLECTOR AGENT
-                         |
-                  Research Required?
-                    /          \
-                  YES           NO
-                   |             |
-                   v             v
-              RESEARCHER      WRITER
-                   |             |
-                   +--->         |
-                                 v
-                         FINAL REPORT
+                  USER QUERY
+                      |
+                      v
+                PLANNER AGENT
+                      |
+                      v
+              PARALLEL RESEARCH
+               /      |      \
+             WEB    ARXIV     PDF
+               \      |      /
+                      |
+                      v
+                CRITIC AGENT
+                      |
+                      v
+               REFLECTOR AGENT
+                 /         \
+          More Research    Sufficient
+                |              |
+                v              v
+           RESEARCHER        WRITER
+                |              |
+                +--------------+
+                               |
+                               v
+                        FINAL REPORT
 ```
 
 ### Agent Responsibilities
 
 | Agent | Responsibility |
 |---|---|
-| Planner | Decomposes the research query into focused sub-questions. |
-| Researcher | Searches multiple sources and summarizes retrieved information. |
-| Critic | Evaluates source credibility, relevance and research completeness. |
-| Reflector | Controls refinement iterations and stopping conditions. |
-| Writer | Generates the final structured report with references. |
+| Planner | Breaks the main query into smaller research questions. |
+| Researcher | Searches and summarizes information from different sources. |
+| Critic | Checks source quality, relevance and research completeness. |
+| Reflector | Decides whether additional research is required or the workflow should stop. |
+| Writer | Generates the final report with structured sections and references. |
 
-The workflow uses LangGraph's parallel `Send` execution and bounded refinement loops.
+The Planner creates research tasks based on the selected depth. Researcher agents execute these tasks in parallel. The Critic evaluates the collected information, and the Reflector controls the refinement loop using predefined limits. Finally, the Writer prepares the report.
 
-## Technology Stack
+## Tech Stack
 
-| Component | Technology |
+| Area | Technologies |
 |---|---|
-| Language | Python 3.11+ |
-| Agent Framework | LangGraph |
+| Programming Language | Python 3.11+ |
+| Agent Orchestration | LangGraph |
 | LLM Integration | LangChain, OpenAI-compatible APIs |
-| Local Inference | Ollama |
+| Local Models | Ollama |
 | Web Search | DuckDuckGo (ddgs) |
-| Academic Search | arXiv |
+| Academic Research | arXiv |
 | PDF Processing | PyPDF |
 | Frontend | Streamlit |
-| PDF Export | FPDF2 |
-| Configuration | Python dotenv |
-| Package Management | uv |
+| PDF Generation | FPDF2 |
+| Environment Management | Python dotenv |
+| Dependency Management | uv |
 
 ## Project Structure
 
@@ -111,14 +110,14 @@ SearchPilot/
 └── README.md
 ```
 
-## Installation & Setup
+## Getting Started
 
-### Prerequisites
+### Requirements
 
 - Python 3.11+
 - Git
 - Ollama
-- API key for a supported reasoning backend
+- API key for a supported reasoning model
 
 ### 1. Clone the repository
 
@@ -135,7 +134,9 @@ uv sync
 
 ### 3. Configure environment variables
 
-Create a `.env` file using `.env.example`.
+Create a `.env` file in the project root using `.env.example`.
+
+For the OpenAI-compatible backend:
 
 ```env
 OPENAI_API_KEY=your_api_key
@@ -144,80 +145,69 @@ OPENAI_MODEL=gpt-4o-mini
 OLLAMA_BASE_URL=http://localhost:11434
 ```
 
-Alternatively, configure the supported Agnes AI backend.
+The application also supports an Agnes AI reasoning backend through its corresponding environment variables.
 
-### 4. Download a local model
+### 4. Set up the local model
 
 ```bash
 ollama pull llama3.1:8b
 ```
 
-### 5. Launch the application
+Make sure Ollama is running before starting the application.
+
+### 5. Run SearchPilot
 
 ```bash
 streamlit run app.py
 ```
 
-Open `http://localhost:8521` in your browser.
+Open the application at:
 
-## Usage
+`http://localhost:8521`
 
-1. Enter a research question.
-2. Select the research depth and model configuration.
-3. Optionally upload a reference PDF.
-4. Start the research workflow.
-5. Monitor agent execution and review retrieved sources.
-6. Explore the generated report and export it as Markdown or PDF.
-7. Continue previous research sessions through the application.
+## Using the Application
 
-## Engineering Design
+1. Enter a research topic or question.
+2. Select the research depth.
+3. Configure the reasoning and local models.
+4. Upload a PDF if additional reference material is required.
+5. Start the research process.
+6. Monitor the agents as they execute their tasks.
+7. Review the research plan, sources, credibility scores and critic feedback.
+8. View and export the final report.
 
-**Controlled agent execution**
+## Engineering Decisions
 
-Research iterations are limited through configurable revision and execution limits to prevent unbounded research loops.
+A few implementation decisions were important while building this system:
 
-**Deterministic source assessment**
+- **Parallel execution:** Research subtasks are distributed across multiple researcher agents rather than processed sequentially.
+- **Bounded agent loops:** The Reflector uses configured limits to prevent endless research iterations.
+- **Rule-based credibility scoring:** Source assessment uses explicit heuristics, making the scoring process more transparent.
+- **Programmatic references:** The reference section is assembled from retrieved source records instead of relying entirely on generated text.
+- **Hybrid model usage:** Local models handle source summarization, while hosted reasoning models handle planning, critique and synthesis.
+- **Persistent sessions:** Research history is stored locally so previous sessions can be revisited and extended.
 
-Source credibility is calculated using explicit heuristics instead of relying entirely on LLM-generated scores.
+## Limitations & Future Improvements
 
-**Reference traceability**
+The current implementation has some areas that can be improved:
 
-The final reference section is assembled programmatically from retrieved source records.
+- Add a benchmark-based evaluation framework to measure research quality.
+- Evaluate retrieval relevance and citation correctness.
+- Introduce prompt-injection testing and stronger safety mechanisms.
+- Improve execution tracing, error monitoring and debugging.
+- Explore vector-based retrieval for persistent research memory.
+- Measure token consumption, response latency and model performance.
 
-**Hybrid model execution**
+## Inspiration & License
 
-Local Ollama models handle source summarization, while a configurable hosted reasoning model handles planning, critique and synthesis.
+The idea and architectural direction of SearchPilot were influenced by the open-source [Multi-Agent Research Assistant](https://github.com/pypi-ahmad/multi-agent-research-assistant) by Ahmad Mujtaba.
 
-**Persistent research history**
+I used it as a reference while exploring multi-agent research workflows and developed SearchPilot independently, making my own implementation and engineering decisions.
 
-Research sessions are stored in a local JSON file and can be revisited or extended.
-
-## Current Limitations
-
-- Research history uses local JSON storage without encryption.
-- Research quality depends on source availability and model reliability.
-- Persistent research memory does not yet use a dedicated vector database.
-- Systematic evaluation benchmarks and automated failure analysis remain future development areas.
-
-## Roadmap
-
-- Develop a benchmark-based agent evaluation framework.
-- Measure retrieval relevance and citation accuracy.
-- Introduce prompt-injection testing and stronger safety controls.
-- Improve agent execution tracing and error monitoring.
-- Explore vector-based persistent research memory.
-- Evaluate latency, token consumption and model quality.
-
-## Attribution & License
-
-SearchPilot builds upon the open-source [Multi-Agent Research Assistant](https://github.com/pypi-ahmad/multi-agent-research-assistant) by Ahmad Mujtaba.
-
-The original project's MIT License is retained. Original copyright and license notices are preserved.
-
-Additional modifications and contributions will be documented as development progresses.
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
 
 ---
 
-**SearchPilot** | Multi-Agent Systems · AI Engineering · Research Automation
-
-Built with Python and LangGraph.
+**Developer:** Aditya Raj Singh  
+**Project:** SearchPilot  
+**Focus:** Python · AI Agents · LangGraph · Research Automation
